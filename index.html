@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Guide du Clopeur</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-red: #ff003c;
+    --neon-gold: #ffd700;
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff00aa;
+    --neon-green: #39ff14;
+    --bg: #060608;
+    --bg2: #0d0d14;
+    --panel: #10101a;
+    --border: rgba(0,245,255,0.15);
+    --text: #c8d0e0;
+    --dim: #555870;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* SCANLINES OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* BACKGROUND GRID */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow-1 { background: rgba(255,0,60,0.07); top: -200px; left: -200px; }
+  .bg-glow-2 { background: rgba(0,245,255,0.05); bottom: -200px; right: -200px; }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(6,6,8,0.9) 0%, transparent 100%);
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    font-size: 28px;
+    filter: drop-shadow(0 0 8px var(--neon-red));
+    animation: pulse-icon 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-icon {
+    0%, 100% { filter: drop-shadow(0 0 8px var(--neon-red)); }
+    50% { filter: drop-shadow(0 0 18px var(--neon-red)) drop-shadow(0 0 35px rgba(255,0,60,0.4)); }
+  }
+
+  .logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--neon-red), var(--neon-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 10px rgba(255,0,60,0.5));
+  }
+
+  .logo-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .stat-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0,245,255,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .age-warning {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--neon-red);
+    border: 1px solid var(--neon-red);
+    padding: 4px 12px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    animation: blink 2s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* NAV */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,13,20,0.8);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 24px;
+    background: none;
+    border: none;
+    color: var(--dim);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+    white-space: nowrap;
+  }
+
+  .nav-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--neon-cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  .nav-btn:hover { color: var(--neon-cyan); }
+  .nav-btn:hover::after { transform: scaleX(1); }
+
+  .nav-btn.active {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 12px rgba(0,245,255,0.7);
+  }
+  .nav-btn.active::after { transform: scaleX(1); }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 5;
+    padding: 40px 40px 60px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADER */
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-headline {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 40px;
+    line-height: 1.1;
+  }
+
+  /* ─── MARQUES SECTION ─── */
+  .brand-filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 7px 18px;
+    background: transparent;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+    cursor: pointer;
+    transition: all 0.25s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.active {
+    border-color: var(--neon-gold);
+    color: var(--neon-gold);
+    box-shadow: 0 0 10px rgba(255,215,0,0.2), inset 0 0 10px rgba(255,215,0,0.05);
+  }
+
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .brand-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .brand-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--neon-cyan));
+    box-shadow: 0 0 12px var(--card-accent, var(--neon-cyan));
+    transition: height 0.3s;
+  }
+
+  .brand-card:hover {
+    border-color: var(--card-accent, var(--neon-cyan));
+    box-shadow: 0 0 20px rgba(0,245,255,0.1), 0 8px 30px rgba(0,0,0,0.4);
+    transform: translateY(-3px);
+  }
+
+  .brand-card:hover::before { height: 4px; }
+
+  .card-header {
+    padding: 22px 22px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .pack-art {
+    width: 52px;
+    height: 70px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .brand-info { flex: 1; }
+
+  .brand-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    color: white;
+  }
+
+  .brand-origin {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .brand-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    border-radius: 1px;
+    text-transform: uppercase;
+  }
+
+  .tag-light { background: rgba(57,255,20,0.1); color: var(--neon-green); border: 1px solid rgba(57,255,20,0.3); }
+  .tag-bold { background: rgba(255,0,60,0.1); color: var(--neon-red); border: 1px solid rgba(255,0,60,0.3); }
+  .tag-menthol { background: rgba(0,245,255,0.1); color: var(--neon-cyan); border: 1px solid rgba(0,245,255,0.3); }
+  .tag-blond { background: rgba(255,215,0,0.1); color: var(--neon-gold); border: 1px solid rgba(255,215,0,0.3); }
+  .tag-brun { background: rgba(160,100,30,0.2); color: #c8820a; border: 1px solid rgba(160,100,30,0.4); }
+  .tag-slim { background: rgba(255,0,170,0.1); color: var(--neon-pink); border: 1px solid rgba(255,0,170,0.3); }
+
+  .card-body { padding: 0 22px 16px; }
+
+  .taste-bar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .taste-bars { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+
+  .taste-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .taste-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    width: 60px;
+    flex-shrink: 0;
+  }
+
+  .taste-track {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .taste-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .card-footer {
+    padding: 12px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .price-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--neon-gold);
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+
+  .rating-stars { color: var(--neon-gold); font-size: 11px; letter-spacing: 2px; }
+
+  .detail-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--card-accent, var(--neon-cyan));
+    color: var(--card-accent, var(--neon-cyan));
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .detail-btn:hover {
+    background: var(--card-accent, var(--neon-cyan));
+    color: var(--bg);
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    max-width: 680px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-top {
+    padding: 30px 30px 0;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .modal-pack {
+    width: 80px; height: 110px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .modal-meta { flex: 1; }
+
+  .modal-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .modal-origin {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--neon-red); color: var(--neon-red); }
+
+  .modal-body { padding: 24px 30px 30px; }
+
+  .modal-section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #8a909e;
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-box-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .stat-box-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  /* ─── HISTOIRE SECTION ─── */
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--neon-cyan), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 36px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -34px; top: 6px;
+    width: 8px; height: 8px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--neon-cyan);
+  }
+
+  .timeline-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neon-gold);
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+    text-shadow: 0 0 8px rgba(255,215,0,0.4);
+  }
+
+  .timeline-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #8a909e;
+    font-weight: 300;
+  }
+
+  .timeline-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  /* ─── COMPARATEUR ─── */
+  .comparateur {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .comp-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .comp-select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 10px 14px;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+  .comp-select:focus { border-color: var(--neon-cyan); }
+
+  .comp-radar {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .radar-svg { width: 100%; max-width: 220px; display: block; margin: 0 auto; }
+
+  .comp-metrics { display: flex; flex-direction: column; gap: 12px; }
+
+  .comp-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .comp-bar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--dim);
+    text-transform: uppercase;
+    width: 70px;
+    flex-shrink: 0;
+  }
+
+  .comp-bar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .comp-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .comp-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: var(--text);
+    width: 24px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ─── TENDANCES ─── */
+  .trends-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .trend-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .trend-card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+  }
+
+  .chart-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    transition: height 0.8s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chart-bar::after {
+    content: attr(data-val);
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+
+  .chart-bar:hover { filter: brightness(1.4); }
+
+  .chart-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 7px;
+    letter-spacing: 1px;
+    color: var(--dim);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .top-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .top-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+  }
+
+  .top-rank {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--dim);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .top-rank.gold { color: var(--neon-gold); text-shadow: 0 0 10px rgba(255,215,0,0.6); }
+  .top-rank.silver { color: #aaa; }
+  .top-rank.bronze { color: #b87333; }
+
+  .top-info { flex: 1; }
+  .top-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .top-detail {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--dim);
+    letter-spacing: 1px;
+  }
+
+  .top-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    color: var(--neon-green);
+  }
+
+  /* ─── SANTÉ SECTION ─── */
+  .health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .health-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .health-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+
+  .health-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--neon-red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .health-text {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .warning-banner {
+    background: rgba(255,0,60,0.06);
+    border: 1px solid rgba(255,0,60,0.3);
+    border-left: 3px solid var(--neon-red);
+    padding: 18px 22px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .warning-icon { font-size: 24px; flex-shrink: 0; }
+
+  .warning-text {
+    font-size: 13px;
+    color: rgba(255,0,60,0.8);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .warning-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--neon-red);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .substance-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .substance-table th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .substance-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #8a909e;
+    font-size: 12px;
+  }
+
+  .substance-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .danger-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,245,255,0.4); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    header { padding: 16px 20px; flex-wrap: wrap; gap: 10px; }
+    nav { padding: 0 10px; overflow-x: auto; }
+    main { padding: 24px 20px 40px; }
+    .comparateur { grid-template-columns: 1fr; }
+    .trends-grid { grid-template-columns: 1fr; }
+    .section-headline { font-size: 20px; }
+    .modal-stats { grid-template-columns: repeat(2,1fr); }
+    .modal-top { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<header>
+  <div class="logo-wrap">
+    <span class="logo-icon">🚬</span>
+    <div>
+      <div class="logo-text">Le Guide du Clopeur</div>
+      <div class="logo-sub">encyclopédie · v2.1.0</div>
+    </div>
+  </div>
+  <div class="header-info">
+    <div class="stat-pill">192 références</div>
+    <div class="stat-pill">38 marques</div>
+    <div class="age-warning">⚠ 18+ SEULEMENT</div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showSection('marques')">◈ Marques</button>
+  <button class="nav-btn" onclick="showSection('histoire')">◈ Histoire</button>
+  <button class="nav-btn" onclick="showSection('comparateur')">◈ Comparateur</button>
+  <button class="nav-btn" onclick="showSection('tendances')">◈ Tendances</button>
+  <button class="nav-btn" onclick="showSection('sante')">◈ Santé</button>
+</nav>
+
+<main>
+
+  <!-- ═══ MARQUES ═══ -->
+  <section id="marques" class="section active">
+    <div class="section-title">◈ Encyclopédie</div>
+    <div class="section-headline" style="background: linear-gradient(90deg, var(--neon-cyan), white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Les Grandes Marques</div>
+
+    <div class="brand-filters">
+      <button class="filter-btn active" onclick="filterBrands('all', this)">Toutes</button>
+      <button class="filter-btn" onclick="filterBrands('france', this)">🇫🇷 France</button>
+      <button class="filter-btn" onclick="filterBrands('usa', this)">🇺🇸 USA</button>
+      <button class="filter-btn" onclick="filterBrands('uk', this)">🇬🇧 UK</button>
+      <button class="filter-btn" onclick="filterBrands('international', this)">🌍 International</button>
+      <button class="filter-btn" onclick="filterBrands('blonde', this)">Blonde</button>
+      <button class="filter-btn" onclick="filterBrands('brune', this)">Brune</button>
+      <button class="filter-btn" onclick="filterBrands('menthol', this)">Menthol</button>
+    </div>
+
+    <div class="brands-grid" id="brands-grid"></div>
+  </section>
+
+  <!-- ═══ HISTOIRE ═══ -->
+  <section id="histoire" class="section">
+    <div class="section-title">◈ Archives</div>
+    <div class="section-headline" style="background: linear-gradient(90deg, var(--neon-gold), white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Histoire du Tabac</div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">~6000 AV. J.-C.</div>
+        <div class="timeline-title">Les Origines Amérindiennes</div>
+        <div class="timeline-content">Le tabac est cultivé par les peuples autochtones d'Amérique centrale et du Sud depuis des millénaires. Utilisé à des fins rituelles, médicinales et spirituelles, il est brûlé en offrandes ou inhalé lors de cérémonies. Les Mayas appellent la plante <em>sikar</em>, dont découlera le mot "cigare".</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1492</div>
+        <div class="timeline-title">Découverte par Christophe Colomb</div>
+        <div class="timeline-content">Les marins de Colomb observent pour la première fois des autochtones fumer des feuilles roulées à Cuba et Hispaniola. Rodrigo de Jerez ramène la pratique en Espagne et devient le premier Européen documenté à fumer — il sera emprisonné par l'Inquisition pour sa "pratique diabolique".</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1559</div>
+        <div class="timeline-title">Jean Nicot & la France</div>
+        <div class="timeline-content">L'ambassadeur de France au Portugal, Jean Nicot, envoie des feuilles de tabac à Catherine de Médicis comme remède contre ses migraines. La plante Nicotiana tabacum et la nicotine lui doivent leur nom. Le tabac conquiert rapidement les cours européennes.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1629</div>
+        <div class="timeline-title">Le Monopole Royal</div>
+        <div class="timeline-content">Louis XIII instaure le premier monopole d'État sur le tabac en France. La "Ferme générale" contrôle la production, l'importation et la vente. Cette structure préfigure le futur monopole de la Seita qui perdurera jusqu'à la libéralisation du marché.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1843</div>
+        <div class="timeline-title">La Cigarette est Née</div>
+        <div class="timeline-content">Des ouvriers de la manufacture d'État de Sèvres commencent à rouler leurs propres cigarettes avec des restes de tabac — une pratique venue d'Espagne. La Régie française industrialise le procédé. La cigarette remplace progressivement la pipe et le cigare chez les classes populaires.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1881</div>
+        <div class="timeline-title">La Machine Bonsack</div>
+        <div class="timeline-content">James Bonsack invente une machine capable de produire 120 000 cigarettes par jour, là où un ouvrier en roulait 1 500. James Duke l'utilise aux États-Unis pour fonder l'American Tobacco Company. L'ère industrielle de la cigarette commence.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1914–1945</div>
+        <div class="timeline-title">Les Guerres & la Cigarette</div>
+        <div class="timeline-content">Durant les deux guerres mondiales, la cigarette est distribuée gratuitement aux soldats comme élément de survie et de moral. La consommation explose. Marlboro, Lucky Strike, Gauloises deviennent des emblèmes culturels incontournables de cette époque.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1964</div>
+        <div class="timeline-title">Le Rapport Surgeon General</div>
+        <div class="timeline-content">Le rapport officiel du médecin général américain Luther Terry établit pour la première fois le lien direct entre tabagisme et cancer du poumon. C'est un tournant historique. Les fabricants sont contraints d'apposer des avertissements sur les paquets à partir de 1966.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1976</div>
+        <div class="timeline-title">La Loi Veil en France</div>
+        <div class="timeline-content">La loi Veil, première législation française restrictive sur le tabac, interdit la publicité télévisée et impose des avertissements minimaux. Elle prépare le terrain pour les grandes réformes qui suivront.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1991–2009</div>
+        <div class="timeline-title">Les Lois Évin & Bachelot</div>
+        <div class="timeline-content">La loi Évin (1991) interdit la publicité pour le tabac et restreint drastiquement les lieux de consommation. En 2008, Roselyne Bachelot généralise l'interdiction de fumer dans tous les lieux publics couverts, y compris bars et restaurants.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2017</div>
+        <div class="timeline-title">Le Paquet Neutre</div>
+        <div class="timeline-content">La France impose le paquet de cigarettes "neutre" — fond vert kaki, typographie standardisée, photos sanitaires imposantes — pour décourager l'attractivité visuelle des marques, notamment auprès des jeunes. L'Australie et le Royaume-Uni avaient ouvert la voie.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Aujourd'hui</div>
+        <div class="timeline-title">L'Ère du Post-Tabac ?</div>
+        <div class="timeline-content">Face à la montée de la cigarette électronique, des produits à tabac chauffé (IQOS, glo) et des alternatives nicotiniques, l'industrie traditionnelle se réinvente. La Nouvelle-Zélande a visé une génération sans tabac. En France, 12 millions de fumeurs réguliers résistent, mais la consommation recule lentement.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ COMPARATEUR ═══ -->
+  <section id="comparateur" class="section">
+    <div class="section-title">◈ Analyse</div>
+    <div class="section-headline" style="background: linear-gradient(90deg, var(--neon-pink), white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Comparateur de Marques</div>
+
+    <div class="comparateur">
+      <div class="comp-panel">
+        <div class="taste-bar-label" style="margin-bottom: 14px;">— Marque A</div>
+        <select class="comp-select" id="comp-a" onchange="updateComparator()">
+          <option value="0">Marlboro Red</option>
+          <option value="1">Gauloises Brunes</option>
+          <option value="2">Lucky Strike Original</option>
+          <option value="3">Camel</option>
+          <option value="4">Philip Morris</option>
+          <option value="5">Winston Red</option>
+        </select>
+        <div class="comp-metrics" id="metrics-a"></div>
+      </div>
+      <div class="comp-panel">
+        <div class="taste-bar-label" style="margin-bottom: 14px;">— Marque B</div>
+        <select class="comp-select" id="comp-b" onchange="updateComparator()">
+          <option value="1">Gauloises Brunes</option>
+          <option value="0">Marlboro Red</option>
+          <option value="2">Lucky Strike Original</option>
+          <option value="3">Camel</option>
+          <option value="4">Philip Morris</option>
+          <option value="5">Winston Red</option>
+        </select>
+        <div class="comp-metrics" id="metrics-b"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TENDANCES ═══ -->
+  <section id="tendances" class="section">
+    <div class="section-title">◈ Data</div>
+    <div class="section-headline" style="background: linear-gradient(90deg, var(--neon-green), white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Tendances du Marché</div>
+
+    <div class="trends-grid">
+      <div class="trend-card">
+        <div class="trend-card-title">Ventes en France (millions de cigarettes)</div>
+        <div class="chart-bars" id="sales-chart"></div>
+        <div style="display:flex; gap:8px; margin-top: 20px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:6px;"><div style="width:10px;height:10px;background:var(--neon-cyan);border-radius:2px;"></div><span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);">Cigarettes</span></div>
+          <div style="display:flex; align-items:center; gap:6px;"><div style="width:10px;height:10px;background:var(--neon-gold);border-radius:2px;"></div><span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);">Vapote</span></div>
+        </div>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-card-title">Top 5 Marques 2024</div>
+        <div class="top-list">
+          <div class="top-item">
+            <div class="top-rank gold">1</div>
+            <div class="top-info"><div class="top-name">Marlboro</div><div class="top-detail">Philip Morris · USA</div></div>
+            <div class="top-score">34.2%</div>
+          </div>
+          <div class="top-item">
+            <div class="top-rank silver">2</div>
+            <div class="top-info"><div class="top-name">Winston</div><div class="top-detail">Japan Tobacco · UK</div></div>
+            <div class="top-score">14.8%</div>
+          </div>
+          <div class="top-item">
+            <div class="top-rank bronze">3</div>
+            <div class="top-info"><div class="top-name">Camel</div><div class="top-detail">Reynolds · USA</div></div>
+            <div class="top-score">11.3%</div>
+          </div>
+          <div class="top-item">
+            <div class="top-rank">4</div>
+            <div class="top-info"><div class="top-name">Gauloises</div><div class="top-detail">Imperial · France</div></div>
+            <div class="top-score">9.7%</div>
+          </div>
+          <div class="top-item">
+            <div class="top-rank">5</div>
+            <div class="top-info"><div class="top-name">Lucky Strike</div><div class="top-detail">BAT · USA</div></div>
+            <div class="top-score">7.4%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trends-grid">
+      <div class="trend-card">
+        <div class="trend-card-title">Fumeurs en France (millions)</div>
+        <div class="chart-bars" id="smokers-chart"></div>
+      </div>
+      <div class="trend-card">
+        <div class="trend-card-title">Prix Moyen du Paquet (€)</div>
+        <div class="chart-bars" id="price-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SANTÉ ═══ -->
+  <section id="sante" class="section">
+    <div class="section-title">◈ Information</div>
+    <div class="section-headline" style="background: linear-gradient(90deg, var(--neon-red), white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Santé & Composition</div>
+
+    <div class="warning-banner">
+      <div class="warning-icon">⚠️</div>
+      <div>
+        <div class="warning-title">Avertissement Sanitaire</div>
+        <div class="warning-text">Le tabac tue plus de 75 000 personnes par an en France. Fumer cause le cancer du poumon, des maladies cardiovasculaires et de nombreuses autres pathologies. Cette section est purement informative.</div>
+      </div>
+    </div>
+
+    <div class="health-grid">
+      <div class="health-card">
+        <span class="health-icon">🫁</span>
+        <div class="health-title">Poumons</div>
+        <div class="health-text">La fumée dépose du goudron dans les alvéoles pulmonaires. Après 10 ans de tabagisme, la capacité respiratoire peut chuter de 20 à 40%. Le risque de BPCO et de cancer du poumon augmente exponentiellement avec la durée.</div>
+      </div>
+      <div class="health-card">
+        <span class="health-icon">❤️</span>
+        <div class="health-title">Cœur</div>
+        <div class="health-text">La nicotine accélère le rythme cardiaque et contracte les vaisseaux sanguins. Le risque d'infarctus est multiplié par 2 à 3 chez le fumeur. Après 1 an sans tabac, ce risque diminue de 50%.</div>
+      </div>
+      <div class="health-card">
+        <span class="health-icon">🧠</span>
+        <div class="health-title">Cerveau</div>
+        <div class="health-text">La nicotine stimule les récepteurs dopaminergiques, créant une dépendance puissante en quelques semaines. Elle altère aussi la circulation cérébrale et augmente le risque d'AVC, notamment chez les femmes sous contraception.</div>
+      </div>
+      <div class="health-card">
+        <span class="health-icon">🦷</span>
+        <div class="health-title">Bouche & Dents</div>
+        <div class="health-text">Le tabac est responsable de 90% des cancers de la bouche, de la gorge et de l'œsophage. Il provoque aussi jaunissement des dents, mauvaise haleine et maladie parodontale (gencives).</div>
+      </div>
+      <div class="health-card">
+        <span class="health-icon">🤰</span>
+        <div class="health-title">Grossesse</div>
+        <div class="health-text">Fumer pendant la grossesse double le risque de fausse couche et augmente considérablement les risques de mort subite du nourrisson, de retard de développement et de prématurité.</div>
+      </div>
+      <div class="health-card">
+        <span class="health-icon">👁️</span>
+        <div class="health-title">Yeux</div>
+        <div class="health-text">Les fumeurs ont un risque 2 à 4 fois plus élevé de développer une DMLA (dégénérescence maculaire) et des cataractes. La fumée irrite chroniquement la conjonctive et altère la vision nocturne.</div>
+      </div>
+    </div>
+
+    <div class="taste-bar-label" style="margin-bottom: 16px; font-size: 11px;">Principales Substances dans la Fumée de Cigarette</div>
+
+    <table class="substance-table">
+      <thead>
+        <tr>
+          <th>Substance</th>
+          <th>Type</th>
+          <th>Présence</th>
+          <th>Effets principaux</th>
+          <th>Niveau de risque</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Nicotine</strong></td>
+          <td>Alcaloïde</td>
+          <td>1–2 mg / cigarette</td>
+          <td>Dépendance, stimulation cardiaque</td>
+          <td><span class="danger-dot" style="background:var(--neon-gold);box-shadow:0 0 6px var(--neon-gold);"></span>Élevé</td>
+        </tr>
+        <tr>
+          <td><strong>Goudrons</strong></td>
+          <td>Résidus</td>
+          <td>8–12 mg / cigarette</td>
+          <td>Carcinogènes, dépôt pulmonaire</td>
+          <td><span class="danger-dot" style="background:var(--neon-red);box-shadow:0 0 6px var(--neon-red);"></span>Critique</td>
+        </tr>
+        <tr>
+          <td><strong>Monoxyde de carbone</strong></td>
+          <td>Gaz</td>
+          <td>10–20 mg / cigarette</td>
+          <td>Appauvrissement en O2, cardiotoxique</td>
+          <td><span class="danger-dot" style="background:var(--neon-red);box-shadow:0 0 6px var(--neon-red);"></span>Critique</td>
+        </tr>
+        <tr>
+          <td><strong>Formaldéhyde</strong></td>
+          <td>Aldéhyde</td>
+          <td>traces</td>
+          <td>Cancérigène, irritant des voies respiratoires</td>
+          <td><span class="danger-dot" style="background:var(--neon-red);box-shadow:0 0 6px var(--neon-red);"></span>Critique</td>
+        </tr>
+        <tr>
+          <td><strong>Benzène</strong></td>
+          <td>COV</td>
+          <td>traces</td>
+          <td>Leucémies, mutagène</td>
+          <td><span class="danger-dot" style="background:var(--neon-red);box-shadow:0 0 6px var(--neon-red);"></span>Critique</td>
+        </tr>
+        <tr>
+          <td><strong>Ammoniac</strong></td>
+          <td>Additif</td>
+          <td>traces</td>
+          <td>Potentialise absorption nicotine, irritant</td>
+          <td><span class="danger-dot" style="background:var(--neon-gold);box-shadow:0 0 6px var(--neon-gold);"></span>Élevé</td>
+        </tr>
+        <tr>
+          <td><strong>Acide cyanhydrique</strong></td>
+          <td>Gaz</td>
+          <td>traces</td>
+          <td>Toxique cellulaire, asphyxie</td>
+          <td><span class="danger-dot" style="background:var(--neon-red);box-shadow:0 0 6px var(--neon-red);"></span>Critique</td>
+        </tr>
+        <tr>
+          <td><strong>Acroléine</strong></td>
+          <td>Aldéhyde</td>
+          <td>traces</td>
+          <td>Inflammation bronchique, ciliotoxique</td>
+          <td><span class="danger-dot" style="background:var(--neon-gold);box-shadow:0 0 6px var(--neon-gold);"></span>Élevé</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 30px; padding: 20px; background: rgba(57,255,20,0.04); border: 1px solid rgba(57,255,20,0.2); border-left: 3px solid var(--neon-green);">
+      <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:var(--neon-green);margin-bottom:8px;text-transform:uppercase;">Ressources pour Arrêter</div>
+      <div style="font-size:13px;color:#666;line-height:1.7;font-weight:300;">
+        <strong style="color:#8a909e;">Tabac Info Service :</strong> 39 89 (service national gratuit) · 
+        <strong style="color:#8a909e;">Application :</strong> Tabac Info Service · 
+        <strong style="color:#8a909e;">Site :</strong> tabac-info-service.fr · 
+        <strong style="color:#8a909e;">Substituts nicotiniques</strong> remboursés à 65% par l'Assurance Maladie
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-top">
+      <div class="modal-pack" id="modal-pack"></div>
+      <div class="modal-meta">
+        <div class="modal-name" id="modal-name"></div>
+        <div class="modal-origin" id="modal-origin"></div>
+        <div id="modal-tags" class="brand-tags"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-stats" id="modal-stats"></div>
+      <div class="modal-section-title">Histoire & Identité</div>
+      <div class="modal-text" id="modal-history"></div>
+      <div class="modal-section-title">Profil Gustatif</div>
+      <div class="modal-text" id="modal-taste"></div>
+      <div class="modal-section-title">Formats Disponibles</div>
+      <div class="modal-text" id="modal-formats"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BRANDS = [
+  {
+    name: "Marlboro Red",
+    origin: "Philip Morris · USA · 1924",
+    country: "usa",
+    type: "blonde",
+    emoji: "🔴",
+    bgColor: "linear-gradient(135deg, #8b0000 0%, #cc0000 100%)",
+    accent: "#ff003c",
+    price: "11,50 €",
+    rating: "★★★★☆",
+    tags: ["blond", "bold"],
+    taste: { force: 75, arôme: 60, douceur: 35, corps: 70 },
+    stats: [
+      { val: "12mg", label: "Goudrons" },
+      { val: "1.0mg", label: "Nicotine" },
+      { val: "1924", label: "Fondée" }
+    ],
+    history: "Marlboro est née en 1924 comme cigarette pour femmes, avec un bout rouge pour cacher les traces de rouge à lèvres. En 1954, Leo Burnett révolutionne la marque avec le Marlboro Man — un cowboy viril dans les Grandes Plaines. Cette campagne transforme Marlboro en première marque mondiale en quelques décennies. L'image de l'Ouest américain, de la liberté et de la masculinité reste indissociable de la marque.",
+    taste_desc: "Tabac blond américain au goût franc et direct. La smoke est ronde, légèrement sucrée grâce au tabac reconstitué et aux additifs de process. Corps généreux, finish légèrement âcre. La référence mondiale du full-flavour.",
+    formats: "Regular (King Size 83mm) · Marlboro Gold (légère) · Marlboro Blue (extra-légère) · Marlboro White · Marlboro Touch · Marlboro Clove (marchés asiatiques) · Format 100s aux USA · Paquets de 20 et 25 cigarettes."
+  },
+  {
+    name: "Gauloises Brunes",
+    origin: "Seita / Imperial · France · 1910",
+    country: "france",
+    type: "brune",
+    emoji: "🔵",
+    bgColor: "linear-gradient(135deg, #1a237e 0%, #283593 100%)",
+    accent: "#3d5afe",
+    price: "10,80 €",
+    rating: "★★★★☆",
+    tags: ["brun", "bold"],
+    taste: { force: 85, arôme: 80, douceur: 20, corps: 90 },
+    stats: [
+      { val: "15mg", label: "Goudrons" },
+      { val: "1.1mg", label: "Nicotine" },
+      { val: "1910", label: "Fondée" }
+    ],
+    history: "Les Gauloises naissent en 1910 dans les manufactures d'État françaises, avec leur paquet bleu emblématique orné d'un casque ailé gaulois. Elles deviennent le symbole de la France populaire, fumées par Sartre, Camus, Picasso et des générations d'ouvriers. Le tabac brun caporal, âpre et intense, est une identité à part entière. Rachetées par Imperial Brands, elles ont failli disparaître mais résistent comme icône culturelle.",
+    taste_desc: "Tabac brun caporal à l'identité marquée et sans compromis. Notes terreuses, cuir, foin légèrement humide. La combustion révèle une âpreté caractéristique du tabac non-aromatisé. Très corsé, peu sucré, avec un finish long et persistant. Déconseillé aux débutants.",
+    formats: "Gauloises Brunes Caporal (icône) · Gauloises Blondes · Gauloises Blondes Légères · Gauloises Blondes Menthol · Format 20 cigarettes uniquement · Gamme réduite depuis le passage au paquet neutre."
+  },
+  {
+    name: "Lucky Strike",
+    origin: "BAT · USA · 1871",
+    country: "usa",
+    type: "blonde",
+    emoji: "⭕",
+    bgColor: "linear-gradient(135deg, #1a1a1a 0%, #333 100%)",
+    accent: "#ff6600",
+    price: "11,20 €",
+    rating: "★★★☆☆",
+    tags: ["blond", "bold"],
+    taste: { force: 65, arôme: 55, douceur: 50, corps: 60 },
+    stats: [
+      { val: "10mg", label: "Goudrons" },
+      { val: "0.8mg", label: "Nicotine" },
+      { val: "1871", label: "Fondée" }
+    ],
+    history: "Lucky Strike est l'une des marques de cigarettes les plus anciennes du monde, fondée dans un contexte de tabac à chiquer avant de se convertir à la cigarette. Leur slogan légendaire 'It's Toasted' (années 1920) suggérait que le tabac était torréfié pour le rendre plus doux. Campagnes publicitaires audacieuses dans les années 30-50, ciblant ouvertement les femmes avec 'Reach for a Lucky Instead of a Sweet'. Icône de la culture pop et du rock.",
+    taste_desc: "Blond doux et accessible, légèrement toasté selon la tradition de la marque. Tabac américain mélangé, goût équilibré entre rondeur et légère acidité. Format rond et généreux. Un classique sans surprise, fidèle à sa réputation de valeur sûre.",
+    formats: "Lucky Strike Original Red · Lucky Strike Blue (Lights) · Lucky Strike Click & Roll (double capsule) · Lucky Strike Compact · Format King Size 20 cigarettes · Lucky Strike Duo capsule menthol."
+  },
+  {
+    name: "Camel",
+    origin: "R.J. Reynolds · USA · 1913",
+    country: "usa",
+    type: "blonde",
+    emoji: "🐪",
+    bgColor: "linear-gradient(135deg, #5d4037 0%, #8d6e63 100%)",
+    accent: "#ffb300",
+    price: "10,90 €",
+    rating: "★★★★☆",
+    tags: ["blond", "bold"],
+    taste: { force: 70, arôme: 75, douceur: 40, corps: 65 },
+    stats: [
+      { val: "11mg", label: "Goudrons" },
+      { val: "0.9mg", label: "Nicotine" },
+      { val: "1913", label: "Fondée" }
+    ],
+    history: "R.J. Reynolds lance Camel en 1913 avec un mélange révolutionnaire associant tabac turc Oriental et tabac américain Virginia — le 'Turkish blend' qui définit son identité. La marque casse les prix pour démocratiser la cigarette et conquiert le marché US en un temps record. Joe Camel, le chameau cartoon créé dans les années 80, devient l'une des mascottes les plus controversées de l'histoire publicitaire, retirée en 1997 sous pression gouvernementale.",
+    taste_desc: "Le mélange turc-américain confère à Camel un profil unique : notes épicées, légèrement florales, avec une douce sucrosité orientale. Corps médium, fumée dense mais pas agressive. La combinaison Virginia/Orient crée une complexité rare dans le segment des cigarettes industrielles.",
+    formats: "Camel Original (filtre) · Camel Yellow (Lights) · Camel Blue (Ultra Lights) · Camel Activate (capsule menthol) · Camel White (Menthol) · Camel Compact · Format 20 et 25 cigarettes."
+  },
+  {
+    name: "Philip Morris",
+    origin: "Philip Morris International · USA · 1847",
+    country: "usa",
+    type: "blonde",
+    emoji: "🔷",
+    bgColor: "linear-gradient(135deg, #0d47a1 0%, #1565c0 100%)",
+    accent: "#00b0ff",
+    price: "10,50 €",
+    rating: "★★★☆☆",
+    tags: ["blond"],
+    taste: { force: 55, arôme: 50, douceur: 60, corps: 50 },
+    stats: [
+      { val: "9mg", label: "Goudrons" },
+      { val: "0.7mg", label: "Nicotine" },
+      { val: "1847", label: "Fondée" }
+    ],
+    history: "Philip Morris débute comme simple bureau de tabac londonien en 1847. La compagnie americaine qui porte ce nom est fondée en 1919 et devient l'une des plus puissantes corporations mondiales, créatrice de Marlboro. La marque Philip Morris elle-même est positionnée sur un segment premium accessible, souvent perçue comme 'l'original' avant Marlboro.",
+    taste_desc: "Blond classique et doux, au profil accessible et peu prononcé. Idéal pour les fumeurs recherchant quelque chose de peu intense. Tabac américain standard, additives légers, combustion régulière. Manque de caractère selon les puristes, mais reste une valeur sûre.",
+    formats: "Philip Morris Blue · Philip Morris Red · Philip Morris White · Format King Size standard · Disponible en 20 cigarettes."
+  },
+  {
+    name: "Winston Red",
+    origin: "Japan Tobacco · UK · 1954",
+    country: "uk",
+    type: "blonde",
+    emoji: "🟥",
+    bgColor: "linear-gradient(135deg, #b71c1c 0%, #c62828 100%)",
+    accent: "#ff1744",
+    price: "11,00 €",
+    rating: "★★★★☆",
+    tags: ["blond", "bold"],
+    taste: { force: 72, arôme: 65, douceur: 38, corps: 68 },
+    stats: [
+      { val: "11mg", label: "Goudrons" },
+      { val: "0.9mg", label: "Nicotine" },
+      { val: "1954", label: "Fondée" }
+    ],
+    history: "Winston est lancée en 1954 par R.J. Reynolds Tobacco Company comme première cigarette filtrée à succès massif aux États-Unis. Son slogan 'Winston tastes good, like a cigarette should' devient l'une des phrases publicitaires les plus mémorisées des années 50-60. Aujourd'hui propriété de Japan Tobacco International, Winston est la 2e marque mondiale et domine en Europe de l'Est et dans de nombreux pays émergents.",
+    taste_desc: "Tabac blond américain bien équilibré, légèrement plus corsé que la moyenne du segment. La smoke est directe, avec un toucher de tabac Virginia prononcé. Corps solide, arôme présent sans être envahissant. Finish court et net. Excellente régularité de la cigarette à cigarette.",
+    formats: "Winston Red · Winston Blue (Lights) · Winston White · Winston XS (Slim) · Winston One (légère) · Winston Compact · Winston Duo (double capsule) · Format 20 cigarettes."
+  },
+  {
+    name: "Dunhill",
+    origin: "BAT · UK · 1907",
+    country: "uk",
+    type: "blonde",
+    emoji: "🏺",
+    bgColor: "linear-gradient(135deg, #212121 0%, #424242 100%)",
+    accent: "#ffd700",
+    price: "12,50 €",
+    rating: "★★★★★",
+    tags: ["blond", "slim"],
+    taste: { force: 60, arôme: 85, douceur: 65, corps: 55 },
+    stats: [
+      { val: "8mg", label: "Goudrons" },
+      { val: "0.6mg", label: "Nicotine" },
+      { val: "1907", label: "Fondée" }
+    ],
+    history: "Alfred Dunhill fonde sa maison à Londres en 1893, d'abord spécialisée dans les articles équestres avant de se tourner vers la pipe et le tabac. Les cigarettes Dunhill deviennent synonymes de luxe britannique et de raffinement. Utilisé par Winston Churchill, fumées dans les clubs de gentlemen londoniens. La marque maintient une image premium et est vendue dans les aéroports duty-free du monde entier.",
+    taste_desc: "Mélange sophistiqué de tabacs fins sélectionnés — Virginia, Burley, Oriental — avec des additifs aromatiques discrets. Profil doux et complexe : notes légèrement florales, boisées, avec un fond sucré élégant. Corps léger à médium. La cigarette 'connoisseur', accessible sans être irritante.",
+    formats: "Dunhill International · Dunhill Fine Cut · Dunhill White · Dunhill Signature · Format King Size 20 cigarettes · Boîte métal collector éditions limitées · Coffrets premium duty-free."
+  },
+  {
+    name: "Gitanes",
+    origin: "Seita / Imperial · France · 1910",
+    country: "france",
+    type: "brune",
+    emoji: "💃",
+    bgColor: "linear-gradient(135deg, #1b1b2f 0%, #2e2e5e 100%)",
+    accent: "#7b1fa2",
+    price: "10,90 €",
+    rating: "★★★☆☆",
+    tags: ["brun", "bold"],
+    taste: { force: 80, arôme: 85, douceur: 15, corps: 85 },
+    stats: [
+      { val: "14mg", label: "Goudrons" },
+      { val: "1.0mg", label: "Nicotine" },
+      { val: "1910", label: "Fondée" }
+    ],
+    history: "Les Gitanes sont nées simultanément aux Gauloises dans les manufactures d'État françaises. Leur identité est immédiatement artistique : le paquet bleu foncé orné d'une danseuse gitane en silhouette est dessiné par des artistes. Elles deviennent les cigarettes des intellectuels, des jazzmen, de Gainsbourg et de tout ce que la France compte de Bohème. Leur odeur caractéristique — caporal brun, intense, presque âcre — marque les lieux et les mémoires.",
+    taste_desc: "Tabac brun caporal parmi les plus intenses du marché. Goût profond, fumeux, avec des notes presque animales. Très peu sucré, combustion chaude. La fumée bleue âcre qui s'échappe d'une Gitane est reconnaissable entre toutes. Expérience totale, sans concession — le contraire du confort.",
+    formats: "Gitanes Brunes (classique) · Gitanes Blondes · Format 20 cigarettes · Production aujourd'hui très réduite, gamme quasi abandonnée par Imperial Brands."
+  },
+  {
+    name: "Camel Activate",
+    origin: "Japan Tobacco / R.J. Reynolds · USA",
+    country: "international",
+    type: "menthol",
+    emoji: "❄️",
+    bgColor: "linear-gradient(135deg, #004d40 0%, #00695c 100%)",
+    accent: "#00e5ff",
+    price: "11,30 €",
+    rating: "★★★★☆",
+    tags: ["menthol", "blond"],
+    taste: { force: 55, arôme: 70, douceur: 75, corps: 45 },
+    stats: [
+      { val: "9mg", label: "Goudrons" },
+      { val: "0.7mg", label: "Nicotine" },
+      { val: "Capsule", label: "Format" }
+    ],
+    history: "La cigarette à capsule menthol représente l'innovation la plus significative du secteur depuis les années 2000. Camel Activate permet de cliquer ou non sur la capsule selon l'humeur — une flexibilité révolutionnaire. La capsule menthol dans le filtre, broyable d'une simple pression du doigt, délivre une vague de fraîcheur intense. Ce système a été interdit en Europe en 2020, mais reste disponible dans de nombreux pays.",
+    taste_desc: "Sans capsule : Camel Yellow standard, doux et équilibré. Avec capsule activée : déferlement de menthol glacé, notes de eucalyptus et fraîcheur intense. La transition est radicale. Le menthol masque une partie de la sensation de brûlure — certains y voient un piège à novices.",
+    formats: "Camel Activate (1 capsule menthol) · Camel Activate Double (2 capsules : menthol + boost) · Camel Activate Purple (cassis-menthol) · Interdit en Europe depuis mai 2020."
+  },
+  {
+    name: "American Spirit",
+    origin: "Santa Fe Natural Tobacco · USA · 1982",
+    country: "usa",
+    type: "blonde",
+    emoji: "🌿",
+    bgColor: "linear-gradient(135deg, #2e7d32 0%, #388e3c 100%)",
+    accent: "#69f0ae",
+    price: "13,50 €",
+    rating: "★★★★☆",
+    tags: ["blond", "slim"],
+    taste: { force: 65, arôme: 90, douceur: 55, corps: 60 },
+    stats: [
+      { val: "Sans add.", label: "Additifs" },
+      { val: "0.8mg", label: "Nicotine" },
+      { val: "1982", label: "Fondée" }
+    ],
+    history: "Natural American Spirit est fondée à Santa Fe, Nouveau-Mexique, en 1982 par Bill Drake avec une ambition radicale : proposer du tabac 100% naturel sans additifs. Le symbole du chief amérindien rappelle les racines préhistoriques du tabac. La marque se positionne comme l'alternative 'authentique' pour les consommateurs méfiants vis-à-vis de l'industrie classique. Rachetée par RJ Reynolds puis Japan Tobacco, elle garde cependant son identité.",
+    taste_desc: "Sans additifs déclarés, le tabac parle seul. Virginia pur, légèrement herbacé, avec une mâche naturelle. Profil honnête et direct — ce que le tabac brûlé doit sentir. Combustion lente (dense packing), les cigarettes durent plus longtemps. Intéressant mais âcre — le 'naturel' n'est pas synonyme de douceur.",
+    formats: "American Spirit Jaune (légère) · American Spirit Bleue (régulière) · American Spirit Verte (menthol) · American Spirit Noire (extra-forte) · Format 20 cigarettes · Boîtes cylindriques de tabac à rouler."
+  },
+  {
+    name: "Rothmans",
+    origin: "BAT / PMI · UK · 1890",
+    country: "uk",
+    type: "blonde",
+    emoji: "👑",
+    bgColor: "linear-gradient(135deg, #1a237e 0%, #283593 100%)",
+    accent: "#536dfe",
+    price: "10,70 €",
+    rating: "★★★☆☆",
+    tags: ["blond"],
+    taste: { force: 60, arôme: 60, douceur: 55, corps: 55 },
+    stats: [
+      { val: "10mg", label: "Goudrons" },
+      { val: "0.8mg", label: "Nicotine" },
+      { val: "1890", label: "Fondée" }
+    ],
+    history: "Louis Rothman ouvre sa boutique de cigares et cigarettes à Pall Mall, Londres, en 1890. La marque obtient une Royal Warrant (brevet royal) — distinction réservée aux fournisseurs de la famille royale britannique. Rothmans devient synonyme de prestige britannique et se développe massivement dans les marchés du Commonwealth. Aujourd'hui propriété de British American Tobacco.",
+    taste_desc: "Blond de style britannique classique — plus neutre et lissé que les américaines. Tabac Virginia avec quelques orientaux, profil doux et régulier. Peu de caractère distinctif, mais une qualité de tabac supérieure au standard. La cigarette discrète du gentleman.",
+    formats: "Rothmans Blue · Rothmans Red · Rothmans Gold · Format King Size 20 cigarettes · Très présent en Afrique, Asie et marchés duty-free."
+  },
+  {
+    name: "Chesterfield",
+    origin: "Philip Morris / Liggett · USA · 1873",
+    country: "usa",
+    type: "blonde",
+    emoji: "🎭",
+    bgColor: "linear-gradient(135deg, #4a148c 0%, #6a1b9a 100%)",
+    accent: "#ce93d8",
+    price: "10,60 €",
+    rating: "★★★☆☆",
+    tags: ["blond", "bold"],
+    taste: { force: 68, arôme: 58, douceur: 45, corps: 62 },
+    stats: [
+      { val: "11mg", label: "Goudrons" },
+      { val: "0.9mg", label: "Nicotine" },
+      { val: "1873", label: "Fondée" }
+    ],
+    history: "L'une des cigarettes américaines les plus anciennes, Chesterfield est emblématique de l'ère du jazz et des années 30-50. Ronald Reagan, Bing Crosby et de nombreuses stars hollywoodiennes ont fait sa publicité. Le slogan 'They Satisfy' (Elles satisfont) est gravé dans l'histoire de la publicité. Aujourd'hui relancée par Philip Morris, elle garde une image vintage assumée.",
+    taste_desc: "Blond américain traditionnel, légèrement corsé pour la catégorie. Mélange Virginia-Burley typique des cigarettes old-school. Goût direct et sans fioriture, légèrement sucré, avec un fond de Burley terreux. La nostalgie en stick.",
+    formats: "Chesterfield Red · Chesterfield Blue · Chesterfield KS · Format 20 cigarettes · Disponible dans certains pays en format 10 cigarettes."
+  }
+];
+
+const COMP_DATA = [
+  { name: "Marlboro Red", force: 75, arôme: 60, douceur: 35, corps: 70, prix: 65, popularité: 95 },
+  { name: "Gauloises Brunes", force: 85, arôme: 80, douceur: 20, corps: 90, prix: 72, popularité: 60 },
+  { name: "Lucky Strike", force: 65, arôme: 55, douceur: 50, corps: 60, prix: 70, popularité: 70 },
+  { name: "Camel", force: 70, arôme: 75, douceur: 40, corps: 65, prix: 71, popularité: 75 },
+  { name: "Philip Morris", force: 55, arôme: 50, douceur: 60, corps: 50, prix: 78, popularité: 55 },
+  { name: "Winston Red", force: 72, arôme: 65, douceur: 38, corps: 68, prix: 73, popularité: 72 }
+];
+
+// Render brands
+function renderBrands(filter = 'all') {
+  const grid = document.getElementById('brands-grid');
+  grid.innerHTML = '';
+  const filtered = filter === 'all' ? BRANDS : BRANDS.filter(b => {
+    if (filter === 'blonde') return b.type === 'blonde';
+    if (filter === 'brune') return b.type === 'brune';
+    if (filter === 'menthol') return b.type === 'menthol';
+    return b.country === filter;
+  });
+
+  filtered.forEach((brand, i) => {
+    const card = document.createElement('div');
+    card.className = 'brand-card';
+    card.style.setProperty('--card-accent', brand.accent);
+    card.style.animationDelay = `${i * 0.05}s`;
+
+    const tagsHTML = brand.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('');
+    const barsHTML = Object.entries(brand.taste).map(([k, v]) => `
+      <div class="taste-row">
+        <span class="taste-label">${k}</span>
+        <div class="taste-track">
+          <div class="taste-fill" style="width:${v}%; background: linear-gradient(90deg, ${brand.accent}, ${brand.accent}99);"></div>
+        </div>
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="pack-art" style="background: ${brand.bgColor}; box-shadow: 0 0 20px ${brand.accent}33;">
+          <span style="font-size:24px; filter: drop-shadow(0 0 8px ${brand.accent});">${brand.emoji}</span>
+        </div>
+        <div class="brand-info">
+          <div class="brand-name">${brand.name}</div>
+          <div class="brand-origin">${brand.origin}</div>
+          <div class="brand-tags">${tagsHTML}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="taste-bar-label">Profil gustatif</div>
+        <div class="taste-bars">${barsHTML}</div>
+      </div>
+      <div class="card-footer">
+        <span class="price-tag">${brand.price}</span>
+        <span class="rating-stars">${brand.rating}</span>
+        <button class="detail-btn" onclick="openModal(${BRANDS.indexOf(brand)})">Détails</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function filterBrands(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBrands(filter);
+}
+
+// Modal
+function openModal(idx) {
+  const b = BRANDS[idx];
+  document.getElementById('modal-pack').style.background = b.bgColor;
+  document.getElementById('modal-pack').innerHTML = `<span style="font-size:36px;">${b.emoji}</span>`;
+  document.getElementById('modal-name').textContent = b.name;
+  document.getElementById('modal-origin').textContent = b.origin;
+  document.getElementById('modal-tags').innerHTML = b.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('');
+  document.getElementById('modal-stats').innerHTML = b.stats.map(s => `
+    <div class="stat-box">
+      <div class="stat-box-val" style="color: ${b.accent}; text-shadow: 0 0 10px ${b.accent}66;">${s.val}</div>
+      <div class="stat-box-label">${s.label}</div>
+    </div>
+  `).join('');
+  document.getElementById('modal-history').textContent = b.history;
+  document.getElementById('modal-taste').textContent = b.taste_desc;
+  document.getElementById('modal-formats').textContent = b.formats;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+// Nav
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Comparator
+const METRICS = [
+  { key: 'force', label: 'Force', color: '#ff003c' },
+  { key: 'arôme', label: 'Arôme', color: '#ffd700' },
+  { key: 'douceur', label: 'Douceur', color: '#39ff14' },
+  { key: 'corps', label: 'Corps', color: '#00f5ff' },
+  { key: 'prix', label: 'Rapport Q/P', color: '#ff00aa' },
+  { key: 'popularité', label: 'Popularité', color: '#7c4dff' }
+];
+
+function renderMetrics(containerId, dataIdx) {
+  const data = COMP_DATA[dataIdx];
+  const container = document.getElementById(containerId);
+  container.innerHTML = METRICS.map(m => `
+    <div class="comp-bar-row">
+      <span class="comp-bar-label">${m.label}</span>
+      <div class="comp-bar-track">
+        <div class="comp-bar-fill" style="width:${data[m.key]}%; background: linear-gradient(90deg, ${m.color}, ${m.color}88); box-shadow: 0 0 6px ${m.color}66;"></div>
+      </div>
+      <span class="comp-val">${data[m.key]}</span>
+    </div>
+  `).join('');
+}
+
+function updateComparator() {
+  renderMetrics('metrics-a', parseInt(document.getElementById('comp-a').value));
+  renderMetrics('metrics-b', parseInt(document.getElementById('comp-b').value));
+}
+
+// Charts
+function renderBarChart(containerId, data) {
+  const container = document.getElementById(containerId);
+  const max = Math.max(...data.map(d => Math.max(...(Array.isArray(d.vals) ? d.vals : [d.val]))));
+  container.innerHTML = data.map(d => {
+    if (Array.isArray(d.vals)) {
+      return `
+        <div class="chart-col">
+          ${d.vals.map((v, i) => `
+            <div class="chart-bar" data-val="${v}${d.unit||''}" style="height:${(v/max)*100}%; background: ${d.colors[i]}; box-shadow: 0 0 8px ${d.colors[i]}66; margin: 0 1px;"></div>
+          `).join('')}
+          <span class="chart-label">${d.label}</span>
+        </div>
+      `;
+    }
+    return `
+      <div class="chart-col">
+        <div class="chart-bar" data-val="${d.val}${d.unit||''}" style="height:${(d.val/max)*100}%; background: ${d.color}; box-shadow: 0 0 8px ${d.color}66;"></div>
+        <span class="chart-label">${d.label}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// Init
+renderBrands();
+updateComparator();
+
+renderBarChart('sales-chart', [
+  { label: '2015', vals: [52000, 8000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2016', vals: [48000, 12000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2017', vals: [44000, 18000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2018', vals: [40000, 25000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2019', vals: [37000, 33000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2020', vals: [39000, 40000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2021', vals: [35000, 46000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2022', vals: [32000, 54000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2023', vals: [29000, 62000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] },
+  { label: '2024', vals: [27000, 70000], colors: ['var(--neon-cyan)', 'var(--neon-gold)'] }
+]);
+
+renderBarChart('smokers-chart', [
+  { label: '2000', val: 16.2, color: 'var(--neon-red)', unit: 'M' },
+  { label: '2005', val: 15.1, color: 'var(--neon-red)', unit: 'M' },
+  { label: '2010', val: 14.0, color: 'var(--neon-red)', unit: 'M' },
+  { label: '2015', val: 13.4, color: 'var(--neon-red)', unit: 'M' },
+  { label: '2018', val: 12.2, color: '#ff6600', unit: 'M' },
+  { label: '2020', val: 12.8, color: '#ff6600', unit: 'M' },
+  { label: '2022', val: 12.0, color: '#ffb300', unit: 'M' },
+  { label: '2024', val: 11.7, color: 'var(--neon-green)', unit: 'M' }
+]);
+
+renderBarChart('price-chart', [
+  { label: '2010', val: 5.80, color: 'var(--neon-pink)', unit: '€' },
+  { label: '2012', val: 6.40, color: 'var(--neon-pink)', unit: '€' },
+  { label: '2014', val: 7.00, color: '#ff6600', unit: '€' },
+  { label: '2016', val: 7.50, color: '#ff6600', unit: '€' },
+  { label: '2018', val: 8.50, color: '#ffb300', unit: '€' },
+  { label: '2020', val: 9.80, color: 'var(--neon-gold)', unit: '€' },
+  { label: '2022', val: 10.50, color: 'var(--neon-gold)', unit: '€' },
+  { label: '2024', val: 11.30, color: 'var(--neon-gold)', unit: '€' }
+]);
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
